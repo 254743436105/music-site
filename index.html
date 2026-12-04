@@ -2,53 +2,77 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yobih Music - Full Songs</title>
+<title>Yobih's Music - Full Songs</title>
 <style>
 * { box-sizing: border-box; }
-body { background: #121212; color: white; font-family: Arial, sans-serif; margin: 0; padding: 0; padding-bottom: 100px; }
-.header { background: linear-gradient(#1db954, #121212); padding: 25px 15px 15px; position: sticky; top: 0; z-index: 10; }
-.header h1 { margin: 0; font-size: 28px; }
-.header p { color: #ddd; margin: 5px 0 15px; }
+:root { --bg:#121212; --card:#1e1e1e; --text:white; --sub:#aaa; --header1:#1db954; }
+body.light { --bg:#f5f5f5; --card:white; --text:#111; --sub:#666; --header1:#1db954; }
+body { background: var(--bg); color: var(--text); font-family: Arial, sans-serif; margin: 0; padding: 0; padding-bottom: 120px; transition: 0.3s; }
+.header { background: linear-gradient(var(--header1), var(--bg)); padding: 20px 15px 15px; position: sticky; top: 0; z-index: 10; }
+.topbar { display: flex; justify-content: space-between; align-items: center; }
+.logo { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+.logo span { color: #1db954; }
+.mode-btn { background: rgba(0,0,0,0.3); color: white; border: none; padding: 9px 13px; border-radius: 20px; font-weight: bold; }
+.header p { color: var(--sub); margin: 5px 0 15px; }
 .search-row { display: flex; gap: 8px; }
-.search-row input { flex: 1; padding: 13px; border-radius: 30px; border: none; outline: none; background: white; }
-.search-row button { padding: 12px 18px; border-radius: 30px; border: none; background: #1db954; font-weight: bold; }
-.player { margin: 15px; background: #1e1e1e; padding: 15px; border-radius: 15px; display: none; }
-.player b { display: block; margin-bottom: 8px; }
-.player iframe { width: 100%; height: 220px; border: none; border-radius: 12px; }
+.search-row input { flex: 1; padding: 13px; border-radius: 30px; border: none; outline: none; background: white; color: black; }
+.search-row button { padding: 12px 18px; border-radius: 30px; border: none; background: #1db954; font-weight: bold; color: white; }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 5px; }
+.chips button { white-space: nowrap; padding: 9px 14px; border-radius: 20px; border: none; background: rgba(255,255,255,0.15); color: var(--text); font-weight: bold; }
+.chips button.active { background: #1db954; color: white; }
 .section { padding: 0 15px; }
 .section h3 { margin-top: 25px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.card { background: #1e1e1e; border-radius: 15px; padding: 10px; cursor: pointer; }
+.card { background: var(--card); border-radius: 15px; padding: 10px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
 .card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 12px; }
 .card b { display: block; margin-top: 8px; font-size: 14px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.card small { color: #aaa; }
-.card button { width: 100%; margin-top: 8px; padding: 9px; border-radius: 20px; border: none; background: #1db954; font-weight: bold; }
+.card small { color: var(--sub); }
+.card button { width: 100%; margin-top: 8px; padding: 9px; border-radius: 20px; border: none; background: #1db954; font-weight: bold; color: white; }
 .card button.added { background: #333; color: #1db954; }
-.playlist-row { display: flex; gap: 12px; background: #1e1e1e; margin: 10px 0; padding: 10px; border-radius: 15px; align-items: center; }
+.playlist-row { display: flex; gap: 12px; background: var(--card); margin: 10px 0; padding: 10px; border-radius: 15px; align-items: center; }
 .playlist-row img { width: 60px; height: 60px; object-fit: cover; border-radius: 10px; }
 .playlist-row .info { flex: 1; }
 .playlist-row .info b { font-size: 14px; }
 .top-btns { display: flex; gap: 8px; margin-top: 10px; }
 .top-btns button { flex: 1; padding: 11px; border-radius: 25px; border: none; font-weight: bold; }
-.btn-green { background: #1db954; }
+.btn-green { background: #1db954; color: white; }
 .btn-gray { background: #2a2a2a; color: white; }
+body.light .btn-gray { background: #e0e0e0; color: #111; }
+.mini-player { position: fixed; bottom: 0; left: 0; right: 0; background: #1e1e1e; color: white; display: none; padding: 10px; z-index: 99; box-shadow: 0 -5px 20px rgba(0,0,0,0.4); }
+.mini-player .row { display: flex; align-items: center; gap: 10px; }
+.mini-player img { width: 50px; height: 50px; border-radius: 10px; object-fit: cover; }
+.mini-player .info { flex: 1; overflow: hidden; }
+.mini-player .info b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.mini-player .info small { color: #aaa; }
+.mini-player iframe { width: 100%; height: 52px; border: none; margin-top: 6px; }
+.mini-player button { background: #333; color: white; border: none; padding: 8px 10px; border-radius: 50%; }
+footer { text-align: center; padding: 25px 15px 10px; color: #888; font-size: 13px; }
+footer .foot-inner { border-top: 1px solid #333; padding-top: 15px; }
+footer .wa-btn { display: inline-block; background: #25D366; color: white; text-decoration: none; padding: 10px 20px; border-radius: 25px; font-weight: bold; font-size: 14px; margin-top: 10px; }
 </style>
 </head>
 <body>
 <div class="header">
-  <h1>🎵 My Music</h1>
-  <p>Full Songs • Search • Playlist</p>
+  <div class="topbar">
+    <div class="logo">🎵 YOBIH'S <span>MUSIC</span></div>
+    <button class="mode-btn" onclick="toggleMode()" id="modeBtn">☀️ Light</button>
+  </div>
+  <p>Yobih's Music • Full Songs • Trending • Playlist</p>
   <div class="search-row">
     <input id="search" placeholder="Search song... e.g neon" onkeydown="if(event.key==='Enter') searchMusic()">
     <button onclick="searchMusic()">Search</button>
   </div>
-</div>
-<div class="player" id="player">
-  <b id="nowPlaying"></b>
-  <iframe id="ytPlayer" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  <div class="chips">
+    <button class="active" onclick="loadTrending('Top Hits 2026', this)">🔥 Top Hits</button>
+    <button onclick="loadTrending('Trending songs Kenya', this)">🇰🇪 Kenya Trending</button>
+    <button onclick="loadTrending('Amapiano 2026', this)">🎹 Amapiano</button>
+    <button onclick="loadTrending('Afrobeats hits 2026', this)">💃 Afrobeats</button>
+    <button onclick="loadTrending('Gospel Kenya hits', this)">🙏 Gospel</button>
+    <button onclick="loadTrending('Gengetone hits', this)">🎤 Gengetone</button>
+  </div>
 </div>
 <div class="section">
-  <h3>🔍 Results</h3>
+  <h3 id="sectionTitle">🔍 Results</h3>
   <div id="results" class="grid"></div>
   <h3>❤️ My Playlist <span id="count">(0)</span></h3>
   <div class="top-btns">
@@ -57,20 +81,42 @@ body { background: #121212; color: white; font-family: Arial, sans-serif; margin
   </div>
   <div id="playlist"></div>
 </div>
+<div class="mini-player" id="miniPlayer">
+  <div class="row">
+    <img id="miniImg" src="">
+    <div class="info"><b id="miniTitle">Now Playing</b><small id="miniArtist"></small></div>
+    <button onclick="closePlayer()">✕</button>
+  </div>
+  <iframe id="ytPlayer" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+</div>
 <script>
 const API = "https://music-backend-jblt.onrender.com";
 let playlist = JSON.parse(localStorage.getItem("myPlaylist") || "[]");
 let currentList = [];
+let savedMode = localStorage.getItem("mode") || "dark";
+if(savedMode === "light"){ document.body.classList.add("light"); document.getElementById("modeBtn").innerText = "🌙 Dark"; }
+function toggleMode(){
+  let isLight = document.body.classList.toggle("light");
+  localStorage.setItem("mode", isLight ? "light" : "dark");
+  document.getElementById("modeBtn").innerText = isLight ? "🌙 Dark" : "☀️ Light";
+}
+function loadTrending(q, btn){
+  document.querySelectorAll('.chips button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById("search").value = q;
+  document.getElementById("sectionTitle").innerText = "🔥 " + q;
+  searchMusic();
+}
 async function searchMusic() {
-  let q = document.getElementById("search").value.trim() || "neon";
+  let q = document.getElementById("search").value.trim() || "Top Hits 2026";
   let url = `${API}/search?q=${encodeURIComponent(q)}`;
-  document.getElementById("results").innerHTML = "<p style='color:#aaa'>Loading... (first time may take 30 sec, backend is waking up)</p>";
+  document.getElementById("results").innerHTML = "<p style='color:var(--sub)'>Loading... (first time may take 30 sec, backend waking up)</p>";
   try {
     let res = await fetch(url);
     let data = await res.json();
     currentList = data.results || [];
     if (currentList.length === 0) {
-      document.getElementById("results").innerHTML = "<p>No results found. Try another name.</p>";
+      document.getElementById("results").innerHTML = "<p>No results found.</p>";
       return;
     }
     let html = "";
@@ -80,23 +126,28 @@ async function searchMusic() {
     });
     document.getElementById("results").innerHTML = html;
   } catch(e) {
-    document.getElementById("results").innerHTML = "Failed to load. Backend is waking up, wait 30 sec and tap Search again.";
+    document.getElementById("results").innerHTML = "Failed to load. Backend waking up, wait 30 sec and tap Search again.";
   }
 }
 function play(index) {
   let song = currentList[index];
   if (!song) return;
-  document.getElementById("player").style.display = "block";
-  document.getElementById("nowPlaying").innerText = "▶ Now Playing: " + song.title + " - " + song.artist;
-  document.getElementById("ytPlayer").src = `https://www.youtube.com/embed/${song.videoId}?autoplay=1&rel=0`;
-  window.scrollTo(0,0);
+  showMini(song);
 }
 function playFromPlaylist(index) {
   let song = playlist[index];
-  document.getElementById("player").style.display = "block";
-  document.getElementById("nowPlaying").innerText = "▶ Now Playing: " + song.title + " - " + song.artist;
+  showMini(song);
+}
+function showMini(song){
+  document.getElementById("miniPlayer").style.display = "block";
+  document.getElementById("miniTitle").innerText = song.title;
+  document.getElementById("miniArtist").innerText = song.artist;
+  document.getElementById("miniImg").src = song.thumbnail;
   document.getElementById("ytPlayer").src = `https://www.youtube.com/embed/${song.videoId}?autoplay=1&rel=0`;
-  window.scrollTo(0,0);
+}
+function closePlayer(){
+  document.getElementById("miniPlayer").style.display = "none";
+  document.getElementById("ytPlayer").src = "";
 }
 function addToPlaylist(index) {
   let song = currentList[index];
@@ -112,7 +163,7 @@ function showPlaylist() {
   playlist.forEach((song, index) => {
     html += `<div class="playlist-row"><img src="${song.thumbnail}" onclick="playFromPlaylist(${index})"><div class="info" onclick="playFromPlaylist(${index})"><b>${song.title}</b><br><small>${song.artist} • ${song.duration || ""}</small></div><button class="btn-gray" onclick="removeSong(${index})" style="padding:8px 12px;border-radius:50%">X</button></div>`;
   });
-  if(playlist.length === 0) html = "<p style='color:#aaa'>No songs yet. Tap + Playlist</p>";
+  if(playlist.length === 0) html = "<p style='color:var(--sub)'>No songs yet. Tap + Playlist</p>";
   document.getElementById("playlist").innerHTML = html;
 }
 function removeSong(i) {
@@ -127,16 +178,23 @@ function clearPlaylist() {
 }
 function downloadPlaylist() {
   if (playlist.length === 0) { alert("Playlist is empty"); return; }
-  let text = "MY PLAYLIST\n\n";
+  let text = "YOBIH'S MUSIC - MY PLAYLIST\n\n";
   playlist.forEach((s, i) => { text += `${i+1}. ${s.title} - ${s.artist} - ${s.url}\n`; });
   let blob = new Blob([text], {type: "text/plain"});
   let a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "my-playlist.txt";
+  a.download = "yobihs-playlist.txt";
   a.click();
 }
 searchMusic();
 showPlaylist();
 </script>
+<footer>
+  <div class="foot-inner">
+    © 2026 Yobih's Music • All Rights Reserved<br>
+    Made by <b style="color:#1db954;">Yobih</b> ❤️<br>
+    <a class="wa-btn" href="https://wa.me/254743436105" target="_blank">💬 Chat on WhatsApp</a>
+  </div>
+</footer>
 </body>
 </html>
