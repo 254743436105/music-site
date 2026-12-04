@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Music - Spotify Style</title>
+<title>Yobih Music - Full Songs</title>
 <style>
 * { box-sizing: border-box; }
 body { background: #121212; color: white; font-family: Arial, sans-serif; margin: 0; padding: 0; padding-bottom: 100px; }
@@ -14,7 +14,7 @@ body { background: #121212; color: white; font-family: Arial, sans-serif; margin
 .search-row button { padding: 12px 18px; border-radius: 30px; border: none; background: #1db954; font-weight: bold; }
 .player { margin: 15px; background: #1e1e1e; padding: 15px; border-radius: 15px; display: none; }
 .player b { display: block; margin-bottom: 8px; }
-.player audio { width: 100%; }
+.player iframe { width: 100%; height: 220px; border: none; border-radius: 12px; }
 .section { padding: 0 15px; }
 .section h3 { margin-top: 25px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -37,7 +37,7 @@ body { background: #121212; color: white; font-family: Arial, sans-serif; margin
 <body>
 <div class="header">
   <h1>🎵 My Music</h1>
-  <p>Spotify Style • Search • Playlist • Download</p>
+  <p>Full Songs • Search • Playlist</p>
   <div class="search-row">
     <input id="search" placeholder="Search song... e.g neon" onkeydown="if(event.key==='Enter') searchMusic()">
     <button onclick="searchMusic()">Search</button>
@@ -45,7 +45,7 @@ body { background: #121212; color: white; font-family: Arial, sans-serif; margin
 </div>
 <div class="player" id="player">
   <b id="nowPlaying"></b>
-  <audio id="audioPlayer" controls autoplay></audio>
+  <iframe id="ytPlayer" allow="autoplay; encrypted-media" allowfullscreen></iframe>
 </div>
 <div class="section">
   <h3>🔍 Results</h3>
@@ -58,35 +58,29 @@ body { background: #121212; color: white; font-family: Arial, sans-serif; margin
   <div id="playlist"></div>
 </div>
 <script>
+const API = "https://music-backend-jblt.onrender.com";
 let playlist = JSON.parse(localStorage.getItem("myPlaylist") || "[]");
 let currentList = [];
 async function searchMusic() {
   let q = document.getElementById("search").value.trim() || "neon";
-  let url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=20`;
-  document.getElementById("results").innerHTML = "<p style='color:#aaa'>Loading...</p>";
+  let url = `${API}/search?q=${encodeURIComponent(q)}`;
+  document.getElementById("results").innerHTML = "<p style='color:#aaa'>Loading... (first time may take 30 sec, backend is waking up)</p>";
   try {
     let res = await fetch(url);
     let data = await res.json();
-    currentList = data.results.map(s => ({
-      trackId: s.trackId,
-      title: s.trackName,
-      artist: s.artistName,
-      thumbnail: s.artworkUrl100.replace("100x100", "600x600"),
-      preview: s.previewUrl,
-      duration: s.trackTimeMillis ? Math.floor(s.trackTimeMillis/60000) + ":" + String(Math.floor((s.trackTimeMillis%60000)/1000)).padStart(2,'0') : ""
-    }));
+    currentList = data.results || [];
     if (currentList.length === 0) {
       document.getElementById("results").innerHTML = "<p>No results found. Try another name.</p>";
       return;
     }
     let html = "";
     currentList.forEach((song, i) => {
-      let inList = playlist.find(s => s.trackId === song.trackId);
-      html += `<div class="card"><img src="${song.thumbnail}" onclick="play(${i})"><b onclick="play(${i})">${song.title}</b><small>${song.artist} • ${song.duration}</small><button class="${inList ? 'added' : ''}" onclick="addToPlaylist(${i})">${inList ? '✓ In Playlist' : '+ Playlist'}</button></div>`;
+      let inList = playlist.find(s => s.videoId === song.videoId);
+      html += `<div class="card"><img src="${song.thumbnail}" onclick="play(${i})"><b onclick="play(${i})">${song.title}</b><small>${song.artist} • ${song.duration || ""}</small><button class="${inList ? 'added' : ''}" onclick="addToPlaylist(${i})">${inList ? '✓ In Playlist' : '+ Playlist'}</button></div>`;
     });
     document.getElementById("results").innerHTML = html;
   } catch(e) {
-    document.getElementById("results").innerHTML = "Failed to load. Check internet and try again.";
+    document.getElementById("results").innerHTML = "Failed to load. Backend is waking up, wait 30 sec and tap Search again.";
   }
 }
 function play(index) {
@@ -94,23 +88,19 @@ function play(index) {
   if (!song) return;
   document.getElementById("player").style.display = "block";
   document.getElementById("nowPlaying").innerText = "▶ Now Playing: " + song.title + " - " + song.artist;
-  let audio = document.getElementById("audioPlayer");
-  audio.src = song.preview;
-  audio.play();
+  document.getElementById("ytPlayer").src = `https://www.youtube.com/embed/${song.videoId}?autoplay=1&rel=0`;
   window.scrollTo(0,0);
 }
 function playFromPlaylist(index) {
   let song = playlist[index];
   document.getElementById("player").style.display = "block";
   document.getElementById("nowPlaying").innerText = "▶ Now Playing: " + song.title + " - " + song.artist;
-  let audio = document.getElementById("audioPlayer");
-  audio.src = song.preview;
-  audio.play();
+  document.getElementById("ytPlayer").src = `https://www.youtube.com/embed/${song.videoId}?autoplay=1&rel=0`;
   window.scrollTo(0,0);
 }
 function addToPlaylist(index) {
   let song = currentList[index];
-  if (playlist.find(s => s.trackId === song.trackId)) { alert("Already in playlist"); return; }
+  if (playlist.find(s => s.videoId === song.videoId)) { alert("Already in playlist"); return; }
   playlist.push(song);
   localStorage.setItem("myPlaylist", JSON.stringify(playlist));
   showPlaylist();
@@ -138,7 +128,7 @@ function clearPlaylist() {
 function downloadPlaylist() {
   if (playlist.length === 0) { alert("Playlist is empty"); return; }
   let text = "MY PLAYLIST\n\n";
-  playlist.forEach((s, i) => { text += `${i+1}. ${s.title} - ${s.artist} - ${s.preview}\n`; });
+  playlist.forEach((s, i) => { text += `${i+1}. ${s.title} - ${s.artist} - ${s.url}\n`; });
   let blob = new Blob([text], {type: "text/plain"});
   let a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
